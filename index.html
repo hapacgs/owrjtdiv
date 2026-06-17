@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outward Freight Register - Premium Dark Edition</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            background-color: #0b0f19; 
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #111827;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #4b5563;
+        }
+        /* Style for date picker to blend in premium theme */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        /* --- SMOOTH FREIGHT TICKER DESIGN --- */
+        .railway-news-ticker {
+            background: linear-gradient(90deg, #090d16, #1e293b, #090d16);
+            border: 1px solid #1e293b;
+            color: #f1f5f9;
+            padding: 8px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .ticker-label {
+            background: #f59e0b;
+            color: #0b0f19;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-right: 16px;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+        }
+
+        .ticker-wrap {
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+        }
+
+        .ticker-content {
+            display: inline-block;
+            padding-left: 100%;
+            /* Speed set to exactly 120s for ultra smooth reading experience */
+            animation: custom-marquee 120s linear infinite;
+        }
+
+        .ticker-content:hover {
+            animation-play-state: paused;
+            cursor: pointer;
+        }
+
+        @keyframes custom-marquee {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+
+        .ticker-item {
+            display: inline-block;
+            padding: 0 25px;
+        }
+        
+        .ticker-item .badge-hnd {
+            background: #dc2626;
+            color: #ffffff;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 9px;
+            margin-right: 6px;
+            font-weight: 800;
+        }
+
+        .ticker-item .badge-eng {
+            background: #2563eb;
+            color: #ffffff;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 9px;
+            margin-right: 6px;
+            font-weight: 800;
+        }
+    </style>
+</head>
+<body class="p-3 md:p-6 text-slate-100 min-h-screen antialiased selection:bg-blue-600 selection:text-white">
+
+    <div class="max-w-[1600px] mx-auto space-y-4">
+        
+        <div class="bg-gradient-to-b from-slate-900 to-gray-950 p-4 md:p-5 rounded-xl border border-slate-800 shadow-2xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+            <div>
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">📊</span>
+                    <h1 class="text-lg md:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+                        Outward Freight Register <span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20 uppercase tracking-widest">RR Based</span>
+                    </h1>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5 pl-1 flex items-center gap-1">
+                    <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Designed & Developed by <span class="text-slate-200 font-medium">Gaurang Thakker, CGS-HAPA</span>
+                </p>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
+                <div class="relative w-full sm:w-auto group">
+                    <input type="file" id="csvFileInput" accept=".csv, text/csv, application/vnd.ms-excel, application/csv" 
+                            class="block w-full text-xs text-slate-400 
+                            file:mr-4 file:py-2 file:px-3 file:rounded-xl file:border file:border-slate-700
+                            file:text-xs file:font-bold file:bg-slate-900 file:text-slate-250 
+                            hover:file:bg-slate-800 file:transition-all file:cursor-pointer
+                            border border-slate-800 rounded-xl p-1 bg-slate-950/60 focus:outline-none" />
+                </div>
+                <button onclick="loadFreightData()" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white font-bold px-5 py-2 rounded-xl transition-all cursor-pointer text-xs tracking-wide shadow-lg shadow-blue-600/10 hover:shadow-blue-600/20 flex items-center justify-center gap-2 active:scale-98">
+                    📥 Upload & Process
+                </button>
+                <button id="exportBtn" onclick="exportToExcel()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2 rounded-xl transition-all cursor-pointer text-xs tracking-wide shadow-lg shadow-emerald-600/10 hover:shadow-emerald-600/20 hidden flex items-center justify-center gap-2 active:scale-98">
+                    <span>🟢</span> Export Filtered
+                </button>
+            </div>
+        </div>
+
+        <div class="railway-news-ticker">
+            <div class="ticker-label" id="tickerBadge">💼 RAIL UPDATE</div>
+            <div class="ticker-wrap">
+                <div class="ticker-content" id="marqueeContainer">
+                    <span class="ticker-item"><span class="badge-hnd">मालभाड़ा</span> सुरक्षित लोडिंग और त्वरित माल परिवहन, भारतीय रेल का मुख्य संकल्प...</span>
+                </div>
+            </div>
+        </div>
+        <div id="filterPanel" class="bg-gray-950 p-3 rounded-xl border border-slate-800 shadow-2xl hidden overflow-x-auto custom-scrollbar">
+            <div class="flex items-center gap-3 min-w-[1250px] w-full py-1">
+                
+                <div class="relative rounded-xl p-1.5 bg-emerald-950/20 border border-emerald-500/30 flex flex-col justify-center min-w-[150px]">
+                    <label for="stationFromFilter" class="text-[9px] font-black uppercase tracking-widest text-emerald-400 pl-1 mb-1">
+                        ⭐ STATION FROM ⭐ 
+                    </label>
+                    <select id="stationFromFilter" onchange="filterFreightTable()" 
+                            class="w-full bg-slate-900 border border-emerald-500 rounded-lg px-2 py-1.5 text-xs text-emerald-400 font-black focus:outline-none cursor-pointer tracking-wider text-center">
+                        <option value="">ALL</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-1.5 border-l border-slate-800 pl-3">
+                    <button id="btnSortDate" onclick="sortTableBy('date')" class="bg-blue-600 border border-blue-500 text-white font-semibold px-3 py-2 rounded-lg text-xs transition-all cursor-pointer shadow-md flex items-center gap-1 active:scale-95 whitespace-nowrap">
+                        📅 Date Wise
+                    </button>
+                    <button id="btnSortCmdt" onclick="sortTableBy('commodity')" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 font-semibold px-3 py-2 rounded-lg text-xs transition-all cursor-pointer shadow-md flex items-center gap-1 active:scale-95 whitespace-nowrap">
+                        🌾 Commodity Wise
+                    </button>
+                    <button id="btnSortToStn" onclick="sortTableBy('toStn')" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 font-semibold px-3 py-2 rounded-lg text-xs transition-all cursor-pointer shadow-md flex items-center gap-1 active:scale-95 whitespace-nowrap">
+                        📍 To Station Wise
+                    </button>
+                </div>
+
+                <div class="flex flex-col justify-center border-l border-slate-800 pl-3 min-w-[140px]">
+                    <label for="fromDateFilter" class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1 pl-1">From Date:</label>
+                    <input type="date" id="fromDateFilter" onchange="filterFreightTable()" 
+                           class="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-slate-100 font-mono focus:outline-none focus:border-blue-500 cursor-pointer w-full" />
+                </div>
+
+                <div class="flex flex-col justify-center min-w-[140px]">
+                    <label for="toDateFilter" class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1 pl-1">To Date:</label>
+                    <input type="date" id="toDateFilter" onchange="filterFreightTable()" 
+                           class="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-slate-100 font-mono focus:outline-none focus:border-blue-500 cursor-pointer w-full" />
+                </div>
+
+                <div class="flex flex-col justify-center flex-1 border-l border-slate-800 pl-3">
+                    <label for="tableSearchInput" class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">🔍 Table Search Filter:</label>
+                    <input type="text" id="tableSearchInput" onkeyup="filterFreightTable()" placeholder="Kahi bhi instantly search karein..." 
+                           class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-all shadow-inner" />
+                </div>
+
+            </div>
+        </div>
+
+        <div id="tableContainer" class="bg-gray-950 rounded-xl border border-slate-800 shadow-2xl overflow-hidden hidden flex flex-col">
+            
+            <div class="p-3 border-b border-slate-850 bg-slate-900/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="flex h-2 w-2 relative">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+                    </span>
+                    <span class="font-bold text-slate-200 text-xs tracking-wide">
+                        📋 Records Monitor: <span id="liveRowCount" class="text-blue-400 font-mono text-sm ml-1">0</span> Rows Found
+                    </span>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto max-h-[580px] custom-scrollbar">
+                <table class="w-full text-left border-collapse min-w-[1000px]" id="freightTable">
+                    <thead id="freightTableHead"></thead>
+                    <tbody class="divide-y divide-slate-900 text-xs text-slate-300" id="freightTableBody"></tbody>
+                    <tfoot class="bg-slate-900 font-bold border-t-2 border-slate-800 text-slate-100 sticky bottom-0 z-10 shadow-[0_-4px_10px_rgba(0,0,0,0.3)]" id="freightTableFoot"></tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let globalProcessedData = []; 
+        let currentSortField = 'date';
+
+        // --- SPECIFIC FREIGHT OPERATIONAL EXCLUSIVE SLOGANS BANK ---
+        const rlyTickerSlogans = [
+            { type: 'hnd', text: "त्वरित लोडिंग और अनलोडिंग सुनिश्चित करें - वैगन डिटेंशन को शून्य पर लाएं! 📦" },
+            { type: 'eng', text: "Maximize Throughput, Minimize Detention: Keep the wheels of freight rakes moving efficiently. ⚡" },
+            { type: 'hnd', text: "माल शेड में सुरक्षित और सही स्टैकिंग - माल की सुरक्षा, भारतीय रेल की प्रतिष्ठा। 🌾" },
+            { type: 'eng', text: "Prevent Demurrage & Wharfage: Plan logistics dynamically to enhance warehouse turnaround times! 📈" },
+            { type: 'hnd', text: "वैगनों की पूरी क्षमता का सही उपयोग करें, राष्ट्रीय अर्थव्यवस्था को गति प्रदान करें। 🚚" },
+            { type: 'eng', text: "Secure Lashing & Safe Packing: Zero compromise on structural safety during outward transit. 🛤️" },
+            { type: 'hnd', text: "पारदर्शिता और शुद्धता - हर माल रसीद (RR) का सही और समय पर वित्तीय मिलान आवश्यक है। 📊" },
+            { type: 'eng', text: "Every Wagon Counts! Speed up industrial logistics ecosystem across all divisions. 🚉" }
+        ];
+
+        async function initializeTickerData() {
+            const container = document.getElementById('marqueeContainer');
+            let builtHtml = "";
+
+            // Dynamic Shuffle
+            let shuffledSlogans = [...rlyTickerSlogans].sort(() => 0.5 - Math.random());
+
+            shuffledSlogans.forEach(slogan => {
+                const bClass = slogan.type === 'hnd' ? 'badge-hnd' : 'badge-eng';
+                const bLabel = slogan.type === 'hnd' ? 'मालभाड़ा संदेश' : 'FREIGHT LOGISTICS';
+                builtHtml += `<span class="ticker-item"><span class="${bClass}">${bLabel}</span> ${slogan.text}</span>`;
+            });
+
+            // Double string injection for flawless CSS continuous cycle seamlessly
+            container.innerHTML = builtHtml + builtHtml;
+        }
+
+        initializeTickerData();
+        setInterval(initializeTickerData, 240000);
+
+
+        function loadFreightData() {
+            const fileInput = document.getElementById('csvFileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Kripya pehle apni Outward Freight Register CSV file select karein.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                parseAndRenderCSV(e.target.result);
+            };
+            reader.readAsText(file);
+        }
+
+        function safeSplitCSV(line) {
+            let result = [];
+            let current = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < line.length; i++) {
+                let char = line[i];
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            result.push(current.trim());
+            return result;
+        }
+
+        function parseDateString(dateStr) {
+            if (!dateStr) return new Date(0);
+            const parts = dateStr.split('-');
+            if (parts.length === 3) {
+                return new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+            }
+            return new Date(dateStr);
+        }
+
+        function cleanCommodityName(cmdtStr) {
+            if (!cmdtStr) return '';
+            return cmdtStr.replace(/^[0-9\s\-–—]+/, '').trim().toUpperCase();
+        }
+
+        function parseAndRenderCSV(csvText) {
+            const lines = csvText.split(/\r?\n/);
+            if (lines.length < 4) return;
+
+            const headers = safeSplitCSV(lines[2]);
+            
+            const toIdx = headers.indexOf('STATION TO');
+            const rrIdx = headers.indexOf('RR NUMBER');
+            const dateIdx = headers.indexOf('RR DATE');
+            const lfIdx = headers.indexOf('F/L/I FLAG');
+            const invNoIdx = headers.indexOf('INVOICE NO.');
+            const wgnIdx = headers.indexOf('8-WHLR');
+            const cwtIdx = headers.indexOf('WEIGHT CHRG');
+            const basicIdx = headers.indexOf('TOTAL FRGT'); 
+            const gstIdx = headers.indexOf('GST DETAILS TOTL GST');
+            const cmdtIdx = headers.indexOf('CMDT CODE-CODE');
+            const fromIdx = headers.indexOf('STATION FROM');
+
+            let tempRawRows = [];
+            let uniqueStationsFrom = new Set();
+
+            for (let i = 3; i < lines.length; i++) {
+                if (!lines[i].trim()) continue;
+
+                const row = safeSplitCSV(lines[i]);
+                const stnFromVal = row[fromIdx] ? row[fromIdx].trim() : '';
+
+                if (stnFromVal.toUpperCase() === 'TOTAL' || row[0] === '' || !row[rrIdx]) continue;
+
+                if (stnFromVal) {
+                    uniqueStationsFrom.add(stnFromVal);
+                }
+
+                const rrDateStr = row[dateIdx] || '';
+                const originalCmdt = row[cmdtIdx] ? row[cmdtIdx].replace(/"/g, '').trim() : '';
+
+                tempRawRows.push({
+                    fromStn: stnFromVal,
+                    toStn: row[toIdx] || '',
+                    rrNum: row[rrIdx] || '',
+                    rrDate: rrDateStr,
+                    dateObj: parseDateString(rrDateStr),
+                    lfFlag: row[lfIdx] || '',
+                    invNo: row[invNoIdx] || '', 
+                    wgn: parseInt(row[wgnIdx]) || 0, 
+                    cwt: parseFloat(row[cwtIdx]) || 0,
+                    basicFreight: parseFloat(row[basicIdx]) || 0,
+                    gstAmt: parseFloat(row[gstIdx]) || 0,
+                    commodity: originalCmdt
+                });
+            }
+
+            globalProcessedData = tempRawRows; 
+
+            const dropdown = document.getElementById('stationFromFilter');
+            dropdown.innerHTML = '<option value="">ALL</option>';
+            Array.from(uniqueStationsFrom).sort().forEach(stn => {
+                const opt = document.createElement('option');
+                opt.value = stn;
+                opt.textContent = stn.substring(0, 4);
+                dropdown.appendChild(opt);
+            });
+
+            if(tempRawRows.length > 0) {
+                let sortedDates = [...tempRawRows].sort((a,b) => a.dateObj - b.dateObj);
+                
+                const formatDateForInput = (d) => {
+                    let month = '' + (d.getMonth() + 1), day = '' + d.getDate(), year = d.getFullYear();
+                    if (month.length < 2) month = '0' + month;
+                    if (day.length < 2) day = '0' + day;
+                    return [year, month, day].join('-');
+                };
+                
+                document.getElementById('fromDateFilter').value = formatDateForInput(sortedDates[0].dateObj);
+                document.getElementById('toDateFilter').value = formatDateForInput(sortedDates[sortedDates.length - 1].dateObj);
+            }
+
+            renderTableData();
+
+            document.getElementById('filterPanel').classList.remove('hidden');
+            document.getElementById('tableContainer').classList.remove('hidden');
+            document.getElementById('exportBtn').classList.remove('hidden');
+        }
+
+        function formatUniqueStationsList(stationsArray) {
+            let uniqueArr = Array.from(new Set(stationsArray)).filter(s => s).sort();
+            if (uniqueArr.length === 0) return "---";
+            if (uniqueArr.length === 1) return uniqueArr[0];
+            if (uniqueArr.length === 2) return `${uniqueArr[0]} & ${uniqueArr[1]}`;
+            
+            let lastElement = uniqueArr.pop();
+            return `${uniqueArr.join(', ')} & ${lastElement}`;
+        }
+
+        function renderTableData() {
+            ['btnSortDate', 'btnSortCmdt', 'btnSortToStn'].forEach(id => {
+                document.getElementById(id).className = "bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 font-semibold px-3 py-2 rounded-lg text-xs transition-all cursor-pointer shadow-md flex items-center gap-1 active:scale-95 whitespace-nowrap";
+            });
+
+            const dropdown = document.getElementById("stationFromFilter");
+            const selectedStation = dropdown.value.toUpperCase();
+            
+            const fromDateVal = document.getElementById("fromDateFilter").value;
+            const toDateVal = document.getElementById("toDateFilter").value;
+            
+            const fromDateObj = fromDateVal ? new Date(fromDateVal) : null;
+            const toDateObj = toDateVal ? new Date(toDateVal) : null;
+            if(fromDateObj) fromDateObj.setHours(0,0,0,0);
+            if(toDateObj) toDateObj.setHours(23,59,59,999);
+
+            const input = document.getElementById("tableSearchInput");
+            const globalFilter = input.value.toUpperCase();
+
+            let filteredList = globalProcessedData.filter(item => {
+                let matchesStation = (selectedStation === "" || item.fromStn.toUpperCase() === selectedStation);
+                let matchesDate = true;
+                if(fromDateObj && item.dateObj < fromDateObj) matchesDate = false;
+                if(toDateObj && item.dateObj > toDateObj) matchesDate = false;
+
+                let textToSearch = `${item.fromStn} ${item.toStn} ${item.rrNum} ${item.rrDate} ${item.commodity}`.toUpperCase();
+                let matchesGlobal = (globalFilter === "" || textToSearch.indexOf(globalFilter) > -1);
+                
+                return matchesStation && matchesDate && matchesGlobal;
+            });
+
+            let tableHead = document.getElementById('freightTableHead');
+            let tableBody = document.getElementById('freightTableBody');
+            let tableHtml = '';
+            let srNo = 1;
+
+            if (currentSortField === 'toStn') {
+                document.getElementById('btnSortToStn').className = "bg-blue-600 border border-blue-500 text-white font-semibold px-3 py-2 rounded-lg text-xs transition-all cursor-pointer shadow-md flex items-center gap-1 active:scale-95 whitespace-nowrap";
+                
+                tableHead.innerHTML = `
+                    <tr class="bg-slate-900/80 text-slate-400 uppercase text-[10px] font-bold tracking-widest sticky top-0 border-b border-slate-800 z-10 backdrop-blur-md">
+                        <th class="p-3 pl-5 text-center w-20">Sr. No.</th>
+                        <th class="p-3">From Stn.</th>
+                        <th class="p-3">To Stn.</th>
+                        <th class="p-3 text-center">WGN.</th>
+                        <th class="p-3 text-right">CWT</th>
+                        <th class="p-3 text-right">BASIC FREIGHT Rs.</th>
+                        <th class="p-3 pr-5 text-right">GST Amt. Rs.</th>
+                    </tr>
+                `;
+
+                let cmdtGroups = {};
+                filteredList.forEach(item => {
+                    let cmdt = item.commodity;
+                    let stn = item.toStn;
+                    if (!cmdtGroups[cmdt]) cmdtGroups[cmdt] = {};
+                    if (!cmdtGroups[cmdt][stn]) {
+                        cmdtGroups[cmdt][stn] = { fromStn: item.fromStn, wgn: 0, cwt: 0, basic: 0, gst: 0 };
+                    }
+                    cmdtGroups[cmdt][stn].wgn += item.wgn;
+                    cmdtGroups[cmdt][stn].cwt += item.cwt;
+                    cmdtGroups[cmdt][stn].basic += item.basicFreight;
+                    cmdtGroups[cmdt][stn].gst += item.gstAmt;
+                });
+
+                Object.keys(cmdtGroups).sort().forEach(cmdt => {
+                    tableHtml += `
+                        <tr class="bg-gradient-to-r from-slate-900 via-sky-950/40 to-slate-900 border-y border-slate-800/80">
+                            <td colspan="7" class="p-3.5 text-center text-base font-extrabold tracking-wide text-sky-400 uppercase">
+                                📦 ${cmdt}
+                            </td>
+                        </tr>
+                    `;
+
+                    let stnKeys = Object.keys(cmdtGroups[cmdt]).sort();
+                    let cmdtWgnSum = 0, cmdtCwtSum = 0, cmdtBasicSum = 0, cmdtGstSum = 0;
+
+                    stnKeys.forEach(stn => {
+                        let data = cmdtGroups[cmdt][stn];
+                        cmdtWgnSum += data.wgn;
+                        cmdtCwtSum += data.cwt;
+                        cmdtBasicSum += data.basic;
+                        cmdtGstSum += data.gst;
+
+                        tableHtml += `
+                            <tr class="hover:bg-slate-900/60 transition-colors border-b border-slate-900/40">
+                                <td class="p-2.5 pl-5 text-center font-medium text-slate-500 font-mono">${srNo}</td>
+                                <td class="p-2.5 font-bold text-slate-400">${data.fromStn}</td>
+                                <td class="p-2.5 font-bold text-amber-400">${stn}</td>
+                                <td class="p-2.5 text-center font-mono text-slate-300">${data.wgn}</td>
+                                <td class="p-2.5 text-right font-mono text-slate-300">${data.cwt.toFixed(2)}</td>
+                                <td class="p-2.5 text-right font-mono text-blue-400 font-semibold">₹${data.basic.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+                                <td class="p-2.5 pr-5 text-right font-mono text-emerald-400">₹${data.gst.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+                            </tr>
+                        `;
+                        srNo++;
+                    });
+
+                    let cleanName = cleanCommodityName(cmdt);
+                    tableHtml += `
+                        <tr class="bg-blue-950/40 border-b-2 border-slate-800 text-sm font-extrabold text-blue-400">
+                            <td class="p-3 pl-5 text-center font-mono text-[10px] text-blue-500/50">TOT</td>
+                            <td colspan="2" class="p-3 font-black text-blue-300 uppercase tracking-wider">${cleanName} - TOTAL</td>
+                            <td class="p-3 text-center font-mono text-blue-300 text-sm tracking-wide">${cmdtWgnSum}</td>
+                            <td class="p-3 text-right font-mono text-blue-300 text-sm tracking-wide">${cmdtCwtSum.toFixed(2)}</td>
+                            <td class="p-3 text-right font-mono text-blue-400 text-sm tracking-wide">₹${cmdtBasicSum.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+                            <td class="p-3 pr-5 text-right font-mono text-emerald-400 text-sm tracking-wide">₹${cmdtGstSum.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+                        </tr>
+                    `;
+                });
+
+            } else if (currentSortField === 'commodity') {
+                document.getElementById('btnSortCmdt').className = "bg-blue-600 border border-blue-500 text-white font-semibold px-3 py-2 rounded-lg text-xs transition-all cursor-pointer shadow-md flex items-center gap-1 active:scale-95 whitespace-nowrap";
+                tableHead.innerHTML = `
+                    <tr class="bg-slate-900/80 text-slate-400 uppercase text-[10px] font-bold tracking-widest sticky top-0 border-b border-slate-800 z-10 backdrop-blur-md">
+                        <th class="p-3.5 pl-5 text-center w-20">Sr. No.</th>
+                        <th class="p-3.5">COMMODITY CODE-NAME</th>
+                        <th class="p-3.5 text-center">WGN.</th>
+                        <th class="p-3.5 text-right">CWT</th>
+                        <th class="p-3.5 text-right">BASIC FREIGHT Rs.</th>
+                        <th class="p-3.5 text-right">G.S.T. Rs.</th>
+                        <th class="p-3.5 pr-5">TO STATION</th>
+                    </tr>
+                `;
+
+                let groups = {};
+                filteredList.forEach(item => {
+                    if (!groups[item.commodity]) groups[item.commodity] = { wgn: 0, cwt: 0, basic: 0, gst: 0, stations: [] };
+                    groups[item.commodity].wgn += item.wgn; groups[item.commodity].cwt += item.cwt;
+                    groups[item.commodity].basic += item.basicFreight; groups[item.commodity].gst += item.gstAmt;
+                    groups[item.commodity].stations.push(item.toStn);
+                });
+
+                Object.keys(groups).sort().forEach(cmdt => {
+                    let g = groups[cmdt];
+                    tableHtml += `
+                        <tr class="hover:bg-slate-900/60 transition-colors border-b border-slate-900/40">
+                            <td class="p-2.5 pl-5 text-center font-medium text-slate-500 font-mono">${srNo}</td>
+                            <td class="p-2.5 font-semibold text-sky-400 tracking-wide">${cmdt}</td>
+                            <td class="p-2.5 text-center font-mono text-slate-300">${g.wgn}</td>
+                            <td class="p-2.5 text-right font-mono text-slate-300">${g.cwt.toFixed(2)}</td>
+                            <td class="p-2.5 text-right font-mono text-blue-400 font-semibold">₹${g.basic.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+                            <td class="p-2.5 text-right font-mono text-emerald-400">₹${g.gst.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+                            <td class="p-2.5 pr-5 font-bold text-amber-400 tracking-wide">${formatUniqueStationsList(g.stations)}</td>
+                        </tr>
+                    `;
+                    srNo++;
+                });
+
+            } else {
+                document.getElementById('btnSortDate').className = "bg-blue-600 border border-blue-500 text-white font-semibold px-3 py-2 rounded-lg text-xs transition-all cursor-pointer shadow-md flex items-center gap-1 active:scale-95 whitespace-nowrap";
+                tableHead.innerHTML = `
+                    <tr class="bg-slate-900/80 text-slate-400 uppercase text-[10px] font-bold tracking-widest sticky top-0 border-b border-slate-800 z-10 backdrop-blur-md">
+                        <th class="p-3 pl-5 text-center w-20">Sr. No.</th>
+                        <th class="p-3">From Stn.</th>
+                        <th class="p-3">To Stn.</th>
+                        <th class="p-3">RR Number</th>
+                        <th class="p-3">RR Date</th>
+                        <th class="p-3 text-center">L/F</th>
+                        <th class="p-3">INV. NO.</th>
+                        <th class="p-3 text-center">WGN.</th>
+                        <th class="p-3 text-right">CWT</th>
+                        <th class="p-3 text-right">BASIC FREIGHT Rs.</th>
+                        <th class="p-3 text-right">GST Amt. Rs.</th>
+                        <th class="p-3 pr-5">COMMODITY</th>
+                    </tr>
+                `;
+
+                filteredList.sort((a, b) => a.dateObj - b.dateObj);
+                let lastDate = "";
+                let dateWgn = 0, dateCwt = 0, dateBasic = 0, dateGst = 0, dateCount = 0;
+
+                filteredList.forEach((item) => {
+                    if (lastDate !== "" && lastDate !== item.rrDate) {
+                        tableHtml += `
+                            <tr class="bg-blue-950/30 text-blue-400 text-xs font-bold border-y border-blue-900/50">
+                                <td class="p-2 pl-5 text-center text-[10px] text-blue-500/50">SUB</td>
+                                <td class="p-2 text-blue-500/50">---</td> <td class="p-2 text-blue-500/50">---</td> <td class="p-2 text-blue-500/50">---</td>
+                                <td class="p-2 font-mono text-[11px] text-blue-300 font-extrabold">${lastDate} TOTAL</td>
+                                <td class="p-2 text-center text-blue-500/50">---</td> <td class="p-2 text-blue-500/50">---</td>
+                                <td class="p-2 text-center font-mono text-blue-300">${dateWgn}</td> <td class="p-2 text-right font-mono text-blue-300">${dateCwt.toFixed(2)}</td>
+                                <td class="p-2 text-right font-mono text-blue-400">₹${dateBasic.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+                                <td class="p-2 text-right font-mono text-emerald-400">₹${dateGst.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+                                <td class="p-2 pr-5 italic text-[11px] text-blue-400/70">(${dateCount} RRs)</td>
+                            </tr>
+                        `;
+                        dateWgn = 0; dateCwt = 0; dateBasic = 0; dateGst = 0; dateCount = 0;
+                    }
+
+                    tableHtml += `
+                        <tr class="hover:bg-slate-900/60 transition-colors border-b border-slate-900/40">
+                            <td class="p-2.5 pl-5 text-center font-medium text-slate-500 font-mono">${srNo}</td>
+                            <td class="p-2.5 font-bold text-amber-400">${item.fromStn}</td>
+                            <td class="p-2.5 font-bold text-slate-200">${item.toStn}</td>
+                            <td class="p-2.5 font-mono text-slate-400 tracking-wide">${item.rrNum}</td>
+                            <td class="p-2.5 text-slate-400 font-mono text-[11px] whitespace-nowrap">${item.rrDate}</td>
+                            <td class="p-2.5 text-center"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">${item.lfFlag}</span></td>
+                            <td class="p-2.5 font-mono text-slate-400">${item.invNo}</td>
+                            <td class="p-2.5 text-center font-mono text-slate-300">${item.wgn}</td>
+                            <td class="p-2.5 text-right font-mono text-slate-300">${item.cwt.toFixed(2)}</td>
+                            <td class="p-2.5 text-right font-mono text-blue-400 font-semibold">₹${item.basicFreight.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+                            <td class="p-2.5 text-right font-mono text-emerald-400">₹${item.gstAmt.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+                            <td class="p-2.5 pr-5 font-semibold text-sky-400 tracking-wide">${item.commodity}</td>
+                        </tr>
+                    `;
+                    dateWgn += item.wgn; dateCwt += item.cwt; dateBasic += item.basicFreight; dateGst += item.gstAmt;
+                    dateCount++; lastDate = item.rrDate; srNo++;
+                });
+
+                if (filteredList.length > 0) {
+                    tableHtml += `
+                        <tr class="bg-blue-950/30 text-blue-400 text-xs font-bold border-y border-blue-900/50">
+                            <td class="p-2 pl-5 text-center text-[10px] text-blue-500/50">SUB</td>
+                            <td class="p-2 text-blue-500/50">---</td> <td class="p-2 text-blue-500/50">---</td> <td class="p-2 text-blue-500/50">---</td>
+                            <td class="p-2 font-mono text-[11px] text-blue-300 font-extrabold">${lastDate} TOTAL</td>
+                            <td class="p-2 text-center text-blue-500/50">---</td> <td class="p-2 text-blue-500/50">---</td>
+                            <td class="p-2 text-center font-mono text-blue-300">${dateWgn}</td> <td class="p-2 text-right font-mono text-blue-300">${dateCwt.toFixed(2)}</td>
+                            <td class="p-2 text-right font-mono text-blue-400">₹${dateBasic.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+                            <td class="p-2 text-right font-mono text-emerald-400">₹${dateGst.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+                            <td class="p-2 pr-5 italic text-[11px] text-blue-400/70">(${dateCount} RRs)</td>
+                        </tr>
+                    `;
+                }
+            }
+
+            tableBody.innerHTML = tableHtml;
+            calculateLiveTotals(filteredList);
+        }
+
+        function sortTableBy(type) {
+            currentSortField = type;
+            renderTableData();
+        }
+
+        function filterFreightTable() {
+            renderTableData();
+        }
+
+        function calculateLiveTotals(filteredList) {
+            let visibleWgnSum = 0; let visibleCwtSum = 0; let visibleBasicSum = 0; let visibleGstSum = 0;
+
+            filteredList.forEach(item => {
+                visibleWgnSum += item.wgn;
+                visibleCwtSum += item.cwt;
+                visibleBasicSum += item.basicFreight;
+                visibleGstSum += item.gstAmt;
+            });
+
+            let totalRowLabelSpan = 7;
+            if (currentSortField === 'commodity') totalRowLabelSpan = 2;
+            if (currentSortField === 'toStn') totalRowLabelSpan = 3;
+
+            let footerHtml = `
+                <tr class="bg-slate-900 text-slate-200 text-xs font-bold border-t-2 border-slate-800">
+                    <td class="p-3.5 pl-5 text-center tracking-wider bg-slate-850/80 text-blue-400 font-extrabold text-[11px]" colspan="${totalRowLabelSpan}">GRAND TOTAL</td>
+                    <td class="p-3.5 text-center font-mono text-slate-200 text-sm font-black">${visibleWgnSum}</td>
+                    <td class="p-3.5 text-right font-mono text-slate-200 text-sm font-black">${visibleCwtSum.toFixed(2)}</td>
+                    <td class="p-3.5 text-right font-mono text-blue-400 text-sm font-black">₹${visibleBasicSum.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+                    <td class="p-3.5 pr-5 text-right font-mono text-emerald-400 text-sm font-black">₹${visibleGstSum.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+                </tr>
+            `;
+
+            document.getElementById('freightTableFoot').innerHTML = footerHtml;
+            document.getElementById('liveRowCount').innerText = filteredList.length;
+        }
+
+        function exportToExcel() {
+            const dropdown = document.getElementById("stationFromFilter");
+            const selectedStation = dropdown.value.toUpperCase();
+            
+            const fromDateVal = document.getElementById("fromDateFilter").value;
+            const toDateVal = document.getElementById("toDateFilter").value;
+            const fromDateObj = fromDateVal ? new Date(fromDateVal) : null;
+            const toDateObj = toDateVal ? new Date(toDateVal) : null;
+            if(fromDateObj) fromDateObj.setHours(0,0,0,0);
+            if(toDateObj) toDateObj.setHours(23,59,59,999);
+
+            const input = document.getElementById("tableSearchInput");
+            const globalFilter = input.value.toUpperCase();
+
+            let filteredList = globalProcessedData.filter(item => {
+                let matchesStation = (selectedStation === "" || item.fromStn.toUpperCase() === selectedStation);
+                let matchesDate = true;
+                if(fromDateObj && item.dateObj < fromDateObj) matchesDate = false;
+                if(toDateObj && item.dateObj > toDateObj) matchesDate = false;
+                
+                let textToSearch = `${item.fromStn} ${item.toStn} ${item.rrNum} ${item.rrDate} ${item.commodity}`.toUpperCase();
+                let matchesGlobal = (globalFilter === "" || textToSearch.indexOf(globalFilter) > -1);
+                return matchesStation && matchesDate && matchesGlobal;
+            });
+
+            if (filteredList.length === 0) {
+                alert('Export karne ke liye koi data nahi mila!');
+                return;
+            }
+
+            let excelRows = [];
+            let sumWgn = 0, sumCwt = 0, sumBasic = 0, sumGst = 0;
+
+            if (currentSortField === 'toStn') {
+                let cmdtGroups = {};
+                filteredList.forEach(item => {
+                    let cmdt = item.commodity; let stn = item.toStn;
+                    if (!cmdtGroups[cmdt]) cmdtGroups[cmdt] = {};
+                    if (!cmdtGroups[cmdt][stn]) cmdtGroups[cmdt][stn] = { fromStn: item.fromStn, wgn: 0, cwt: 0, basic: 0, gst: 0 };
+                    cmdtGroups[cmdt][stn].wgn += item.wgn; cmdtGroups[cmdt][stn].cwt += item.cwt;
+                    cmdtGroups[cmdt][stn].basic += item.basicFreight; cmdtGroups[cmdt][stn].gst += item.gstAmt;
+                });
+
+                let sr = 1;
+                Object.keys(cmdtGroups).sort().forEach(cmdt => {
+                    excelRows.push({ "Sr. No.": `${cmdt}`, "From Stn.": "", "To Stn.": "", "WGN.": "", "CWT": "", "BASIC FREIGHT Rs.": "", "GST Amt. Rs.": "" });
+                    
+                    let stnKeys = Object.keys(cmdtGroups[cmdt]).sort();
+                    let cWgn = 0, cCwt = 0, cBasic = 0, cGst = 0;
+
+                    stnKeys.forEach(stn => {
+                        let d = cmdtGroups[cmdt][stn];
+                        sumWgn += d.wgn; sumCwt += d.cwt; sumBasic += d.basic; sumGst += d.gst;
+                        cWgn += d.wgn; cCwt += d.cwt; cBasic += d.basic; cGst += d.gst;
+
+                        excelRows.push({
+                            "Sr. No.": sr, "From Stn.": d.fromStn, "To Stn.": stn, "WGN.": d.wgn,
+                            "CWT": d.cwt, "BASIC FREIGHT Rs.": d.basic, "GST Amt. Rs.": d.gst
+                        });
+                        sr++;
+                    });
+
+                    let cleanName = cleanCommodityName(cmdt);
+                    excelRows.push({
+                        "Sr. No.": "TOTAL", "From Stn.": `${cleanName} - TOTAL`, "To Stn.": "", "WGN.": cWgn,
+                        "CWT": cCwt, "BASIC FREIGHT Rs.": cBasic, "GST Amt. Rs.": cGst
+                    });
+                });
+
+                excelRows.push({ "Sr. No.": "GRAND TOTAL", "From Stn.": "", "To Stn.": "", "WGN.": sumWgn, "CWT": sumCwt, "BASIC FREIGHT Rs.": sumBasic, "GST Amt. Rs.": sumGst });
+
+            } else if (currentSortField === 'commodity') {
+                let groups = {};
+                filteredList.forEach(item => {
+                    if (!groups[item.commodity]) groups[item.commodity] = { wgn: 0, cwt: 0, basic: 0, gst: 0, stations: [] };
+                    groups[item.commodity].wgn += item.wgn; groups[item.commodity].cwt += item.cwt;
+                    groups[item.commodity].basic += item.basicFreight; groups[item.commodity].gst += item.gstAmt;
+                    groups[item.commodity].stations.push(item.toStn);
+                });
+
+                let sr = 1;
+                Object.keys(groups).sort().forEach(cmdt => {
+                    let g = groups[cmdt]; sumWgn += g.wgn; sumCwt += g.cwt; sumBasic += g.basic; sumGst += g.gst;
+                    excelRows.push({ "Sr. No.": sr, "COMMODITY CODE-NAME": cmdt, "WGN.": g.wgn, "CWT": g.cwt, "BASIC FREIGHT Rs.": g.basic, "G.S.T. Rs.": g.gst, "TO STATION": formatUniqueStationsList(g.stations) });
+                    sr++;
+                });
+                excelRows.push({ "Sr. No.": "GRAND TOTAL", "COMMODITY CODE-NAME": "", "WGN.": sumWgn, "CWT": sumCwt, "BASIC FREIGHT Rs.": sumBasic, "G.S.T. Rs.": sumGst, "TO STATION": "" });
+            } else {
+                let sr = 1; filteredList.sort((a, b) => a.dateObj - b.dateObj);
+                filteredList.forEach(item => {
+                    sumWgn += item.wgn; sumCwt += item.cwt; sumBasic += item.basicFreight; sumGst += item.gstAmt;
+                    excelRows.push({ "Sr. No.": sr, "From Stn.": item.fromStn, "To Stn.": item.toStn, "RR Number": item.rrNum, "RR Date": item.rrDate, "L/F": item.lfFlag, "INV. NO.": item.invNo, "WGN.": item.wgn, "CWT": item.cwt, "BASIC FREIGHT Rs.": item.basicFreight, "GST Amt. Rs.": item.gstAmt, "COMMODITY": item.commodity });
+                    sr++;
+                });
+                excelRows.push({ "Sr. No.": "GRAND TOTAL", "From Stn.": "", "To Stn.": "", "RR Number": "", "RR Date": "", "L/F": "", "INV. NO.": "", "WGN.": sumWgn, "CWT": sumCwt, "BASIC FREIGHT Rs.": sumBasic, "GST Amt. Rs.": sumGst, "COMMODITY": "" });
+            }
+
+            const worksheet = XLSX.utils.json_to_sheet(excelRows);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Filtered Report");
+            XLSX.writeFile(workbook, "Filtered_Freight_Report.xlsx");
+        }
+    </script>
+</body>
+</html>
