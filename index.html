@@ -25,13 +25,11 @@
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
             background: #4b5563;
         }
-        /* Style for date picker to blend in premium theme */
         input[type="date"]::-webkit-calendar-picker-indicator {
             filter: invert(1);
             cursor: pointer;
         }
 
-        /* --- SMOOTH FREIGHT TICKER DESIGN --- */
         .railway-news-ticker {
             background: linear-gradient(90deg, #090d16, #1e293b, #090d16);
             border: 1px solid #1e293b;
@@ -71,7 +69,6 @@
         .ticker-content {
             display: inline-block;
             padding-left: 100%;
-            /* Speed set to exactly 120s for ultra smooth reading experience */
             animation: custom-marquee 120s linear infinite;
         }
 
@@ -155,10 +152,11 @@
                 </div>
             </div>
         </div>
-        <div id="filterPanel" class="bg-gray-950 p-3 rounded-xl border border-slate-800 shadow-2xl hidden overflow-x-auto custom-scrollbar">
-            <div class="flex items-center gap-3 min-w-[1250px] w-full py-1">
+        
+        <div id="filterPanel" class="bg-gray-950 p-3 rounded-xl border border-slate-800 shadow-2xl hidden flex flex-col gap-3">
+            <div class="flex items-center gap-3 min-w-[1450px] w-full py-1 overflow-x-auto custom-scrollbar">
                 
-                <div class="relative rounded-xl p-1.5 bg-emerald-950/20 border border-emerald-500/30 flex flex-col justify-center min-w-[150px]">
+                <div class="relative rounded-xl p-1.5 bg-emerald-950/20 border border-emerald-500/30 flex flex-col justify-center min-w-[140px]">
                     <label for="stationFromFilter" class="text-[9px] font-black uppercase tracking-widest text-emerald-400 pl-1 mb-1">
                         ⭐ STATION FROM ⭐ 
                     </label>
@@ -180,24 +178,48 @@
                     </button>
                 </div>
 
-                <div class="flex flex-col justify-center border-l border-slate-800 pl-3 min-w-[140px]">
+                <div class="flex flex-col justify-center border-l border-slate-800 pl-3 min-w-[130px]">
                     <label for="fromDateFilter" class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1 pl-1">From Date:</label>
                     <input type="date" id="fromDateFilter" onchange="filterFreightTable()" 
                            class="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-slate-100 font-mono focus:outline-none focus:border-blue-500 cursor-pointer w-full" />
                 </div>
 
-                <div class="flex flex-col justify-center min-w-[140px]">
+                <div class="flex flex-col justify-center min-w-[130px]">
                     <label for="toDateFilter" class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1 pl-1">To Date:</label>
                     <input type="date" id="toDateFilter" onchange="filterFreightTable()" 
                            class="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-slate-100 font-mono focus:outline-none focus:border-blue-500 cursor-pointer w-full" />
                 </div>
 
-                <div class="flex flex-col justify-center flex-1 border-l border-slate-800 pl-3">
-                    <label for="tableSearchInput" class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">🔍 Table Search Filter:</label>
-                    <input type="text" id="tableSearchInput" onkeyup="filterFreightTable()" placeholder="Kahi bhi instantly search karein..." 
+                <div class="flex flex-col justify-center border-l border-slate-800 pl-3 w-64 min-w-[240px]">
+                    <label for="tableSearchInput" class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">🔍 Search Filter:</label>
+                    <input type="text" id="tableSearchInput" onkeyup="filterFreightTable()" placeholder="Search instantly..." 
                            class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-all shadow-inner" />
                 </div>
 
+                <div class="flex items-center gap-2 border-l border-slate-800 pl-3 self-end py-0.5">
+                    <button id="btnViewRebate" onclick="toggleDynamicComponent('rebate')" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 text-amber-400 font-bold px-3 py-2 rounded-lg text-xs transition-all cursor-pointer shadow-md active:scale-95 whitespace-nowrap flex items-center gap-1">
+                        💰 Rebate Data
+                    </button>
+                    <button id="btnViewCharges" onclick="toggleDynamicComponent('charges')" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 text-rose-400 font-bold px-3 py-2 rounded-lg text-xs transition-all cursor-pointer shadow-md active:scale-95 whitespace-nowrap flex items-center gap-1">
+                        ⚡ Other Charges Data
+                    </button>
+                </div>
+
+            </div>
+
+            <div id="dynamicRadioSubPanel" class="hidden border-t border-slate-900 pt-2 pb-1 px-2 bg-slate-950 rounded-lg border border-slate-850">
+                <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-2 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> 
+                    Select Header Filter (<span id="dynamicPanelTitle">Data</span>):
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <div id="radioButtonsContainer" class="flex flex-wrap gap-3 text-xs text-slate-300">
+                        <!-- Dynamic inputs inject instantly here -->
+                    </div>
+                    <button id="btnClearDynamicFilter" onclick="clearDynamicRadioFilter()" class="hidden bg-red-950/60 text-red-400 border border-red-900/50 hover:bg-red-900 hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer active:scale-95 flex items-center gap-1">
+                        ❌ Clear Filter
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -228,8 +250,12 @@
     <script>
         let globalProcessedData = []; 
         let currentSortField = 'date';
+        
+        let rebateHeadersMap = [];
+        let chargesHeadersMap = [];
+        let activeDynamicFilterMode = null; 
+        let selectedDynamicColumnName = null;
 
-        // --- SPECIFIC FREIGHT OPERATIONAL EXCLUSIVE SLOGANS BANK ---
         const rlyTickerSlogans = [
             { type: 'hnd', text: "त्वरित लोडिंग और अनलोडिंग सुनिश्चित करें - वैगन डिटेंशन को शून्य पर लाएं! 📦" },
             { type: 'eng', text: "Maximize Throughput, Minimize Detention: Keep the wheels of freight rakes moving efficiently. ⚡" },
@@ -244,33 +270,25 @@
         async function initializeTickerData() {
             const container = document.getElementById('marqueeContainer');
             let builtHtml = "";
-
-            // Dynamic Shuffle
             let shuffledSlogans = [...rlyTickerSlogans].sort(() => 0.5 - Math.random());
-
             shuffledSlogans.forEach(slogan => {
                 const bClass = slogan.type === 'hnd' ? 'badge-hnd' : 'badge-eng';
                 const bLabel = slogan.type === 'hnd' ? 'मालभाड़ा संदेश' : 'FREIGHT LOGISTICS';
                 builtHtml += `<span class="ticker-item"><span class="${bClass}">${bLabel}</span> ${slogan.text}</span>`;
             });
-
-            // Double string injection for flawless CSS continuous cycle seamlessly
             container.innerHTML = builtHtml + builtHtml;
         }
 
         initializeTickerData();
         setInterval(initializeTickerData, 240000);
 
-
         function loadFreightData() {
             const fileInput = document.getElementById('csvFileInput');
             const file = fileInput.files[0];
-            
             if (!file) {
                 alert('Kripya pehle apni Outward Freight Register CSV file select karein.');
                 return;
             }
-
             const reader = new FileReader();
             reader.onload = function(e) {
                 parseAndRenderCSV(e.target.result);
@@ -282,7 +300,6 @@
             let result = [];
             let current = '';
             let inQuotes = false;
-            
             for (let i = 0; i < line.length; i++) {
                 let char = line[i];
                 if (char === '"') {
@@ -318,6 +335,19 @@
 
             const headers = safeSplitCSV(lines[2]);
             
+            rebateHeadersMap = [];
+            chargesHeadersMap = [];
+            clearDynamicRadioFilter();
+
+            headers.forEach((hdr, idx) => {
+                let upperHdr = hdr.toUpperCase().trim();
+                if(upperHdr.startsWith("REBATE")) {
+                    rebateHeadersMap.push({ name: hdr, index: idx });
+                } else if(upperHdr.startsWith("OTHER CHARGE") || upperHdr.includes("CHARGE")) {
+                    chargesHeadersMap.push({ name: hdr, index: idx });
+                }
+            });
+            
             const toIdx = headers.indexOf('STATION TO');
             const rrIdx = headers.indexOf('RR NUMBER');
             const dateIdx = headers.indexOf('RR DATE');
@@ -348,6 +378,11 @@
                 const rrDateStr = row[dateIdx] || '';
                 const originalCmdt = row[cmdtIdx] ? row[cmdtIdx].replace(/"/g, '').trim() : '';
 
+                let dynamicValues = {};
+                headers.forEach((hdr, idx) => {
+                    dynamicValues[hdr] = parseFloat(row[idx]) || 0;
+                });
+
                 tempRawRows.push({
                     fromStn: stnFromVal,
                     toStn: row[toIdx] || '',
@@ -360,7 +395,8 @@
                     cwt: parseFloat(row[cwtIdx]) || 0,
                     basicFreight: parseFloat(row[basicIdx]) || 0,
                     gstAmt: parseFloat(row[gstIdx]) || 0,
-                    commodity: originalCmdt
+                    commodity: originalCmdt,
+                    dynamicPayload: dynamicValues
                 });
             }
 
@@ -377,23 +413,88 @@
 
             if(tempRawRows.length > 0) {
                 let sortedDates = [...tempRawRows].sort((a,b) => a.dateObj - b.dateObj);
-                
                 const formatDateForInput = (d) => {
                     let month = '' + (d.getMonth() + 1), day = '' + d.getDate(), year = d.getFullYear();
                     if (month.length < 2) month = '0' + month;
                     if (day.length < 2) day = '0' + day;
                     return [year, month, day].join('-');
                 };
-                
                 document.getElementById('fromDateFilter').value = formatDateForInput(sortedDates[0].dateObj);
                 document.getElementById('toDateFilter').value = formatDateForInput(sortedDates[sortedDates.length - 1].dateObj);
             }
 
             renderTableData();
-
             document.getElementById('filterPanel').classList.remove('hidden');
             document.getElementById('tableContainer').classList.remove('hidden');
             document.getElementById('exportBtn').classList.remove('hidden');
+        }
+
+        function toggleDynamicComponent(type) {
+            const panel = document.getElementById('dynamicRadioSubPanel');
+            const container = document.getElementById('radioButtonsContainer');
+            const titleSpan = document.getElementById('dynamicPanelTitle');
+            
+            document.getElementById('btnViewRebate').className = "bg-slate-900 hover:bg-slate-800 border border-slate-800 text-amber-400 font-bold px-3 py-2 rounded-lg text-xs transition-all cursor-pointer shadow-md active:scale-95 whitespace-nowrap flex items-center gap-1";
+            document.getElementById('btnViewCharges').className = "bg-slate-900 hover:bg-slate-800 border border-slate-800 text-rose-400 font-bold px-3 py-2 rounded-lg text-xs transition-all cursor-pointer shadow-md active:scale-95 whitespace-nowrap flex items-center gap-1";
+
+            if (activeDynamicFilterMode === type) {
+                panel.classList.add('hidden');
+                activeDynamicFilterMode = null;
+                return;
+            }
+
+            activeDynamicFilterMode = type;
+            panel.classList.remove('hidden');
+            container.innerHTML = "";
+
+            let targetArray = (type === 'rebate') ? rebateHeadersMap : chargesHeadersMap;
+            titleSpan.innerText = (type === 'rebate') ? "Rebate Fields" : "Charges Fields";
+            
+            if(type === 'rebate') {
+                document.getElementById('btnViewRebate').className = "bg-amber-600 text-slate-950 font-black px-3 py-2 rounded-lg text-xs transition-all cursor-pointer shadow-md flex items-center gap-1";
+            } else {
+                document.getElementById('btnViewCharges').className = "bg-rose-600 text-white font-black px-3 py-2 rounded-lg text-xs transition-all cursor-pointer shadow-md flex items-center gap-1";
+            }
+
+            if(targetArray.length === 0) {
+                container.innerHTML = `<span class="text-xs text-slate-500 italic p-1">No matching columns found in current data structure.</span>`;
+                return;
+            }
+
+            targetArray.forEach((item, index) => {
+                let isChecked = (selectedDynamicColumnName === item.name) ? "checked" : "";
+                let uniqueRadioId = `dyn_radio_${index}`;
+                
+                let wrapper = document.createElement('label');
+                wrapper.className = "flex items-center gap-2 bg-slate-900/60 border border-slate-800 px-2.5 py-1.5 rounded-lg cursor-pointer hover:bg-slate-850 hover:border-slate-700 transition-all select-none";
+                wrapper.innerHTML = `
+                    <input type="radio" id="${uniqueRadioId}" name="freightDynamicRadioGroup" value="${item.name}" ${isChecked} 
+                           onchange="applyDynamicRadioFilter('${item.name}')" class="accent-blue-500 cursor-pointer w-3.5 h-3.5" />
+                    <span class="font-semibold text-slate-200 tracking-wide text-[11px]">${item.name}</span>
+                `;
+                container.appendChild(wrapper);
+            });
+        }
+
+        function applyDynamicRadioFilter(columnName) {
+            selectedDynamicColumnName = columnName;
+            document.getElementById('btnClearDynamicFilter').classList.remove('hidden');
+            renderTableData();
+        }
+
+        function clearDynamicRadioFilter() {
+            selectedDynamicColumnName = null;
+            activeDynamicFilterMode = null;
+            document.getElementById('dynamicRadioSubPanel').classList.add('hidden');
+            document.getElementById('btnClearDynamicFilter').classList.add('hidden');
+            
+            document.getElementById('btnViewRebate').className = "bg-slate-900 hover:bg-slate-800 border border-slate-800 text-amber-400 font-bold px-3 py-2 rounded-lg text-xs transition-all cursor-pointer shadow-md active:scale-95 whitespace-nowrap flex items-center gap-1";
+            document.getElementById('btnViewCharges').className = "bg-slate-900 hover:bg-slate-800 border border-slate-800 text-rose-400 font-bold px-3 py-2 rounded-lg text-xs transition-all cursor-pointer shadow-md active:scale-95 whitespace-nowrap flex items-center gap-1";
+            
+            let radios = document.getElementsByName('freightDynamicRadioGroup');
+            radios.forEach(r => r.checked = false);
+            
+            renderTableData();
         }
 
         function formatUniqueStationsList(stationsArray) {
@@ -401,7 +502,6 @@
             if (uniqueArr.length === 0) return "---";
             if (uniqueArr.length === 1) return uniqueArr[0];
             if (uniqueArr.length === 2) return `${uniqueArr[0]} & ${uniqueArr[1]}`;
-            
             let lastElement = uniqueArr.pop();
             return `${uniqueArr.join(', ')} & ${lastElement}`;
         }
@@ -416,7 +516,6 @@
             
             const fromDateVal = document.getElementById("fromDateFilter").value;
             const toDateVal = document.getElementById("toDateFilter").value;
-            
             const fromDateObj = fromDateVal ? new Date(fromDateVal) : null;
             const toDateObj = toDateVal ? new Date(toDateVal) : null;
             if(fromDateObj) fromDateObj.setHours(0,0,0,0);
@@ -434,7 +533,13 @@
                 let textToSearch = `${item.fromStn} ${item.toStn} ${item.rrNum} ${item.rrDate} ${item.commodity}`.toUpperCase();
                 let matchesGlobal = (globalFilter === "" || textToSearch.indexOf(globalFilter) > -1);
                 
-                return matchesStation && matchesDate && matchesGlobal;
+                let matchesDynamicRadio = true;
+                if(selectedDynamicColumnName) {
+                    let targetVal = item.dynamicPayload[selectedDynamicColumnName] || 0;
+                    if(targetVal <= 0) matchesDynamicRadio = false;
+                }
+
+                return matchesStation && matchesDate && matchesGlobal && matchesDynamicRadio;
             });
 
             let tableHead = document.getElementById('freightTableHead');
@@ -442,18 +547,22 @@
             let tableHtml = '';
             let srNo = 1;
 
+            let dynamicHeaderHtml = selectedDynamicColumnName ? `<th class="p-3 text-right text-orange-400 font-extrabold bg-orange-950/20 w-44">${selectedDynamicColumnName}</th>` : '';
+
             if (currentSortField === 'toStn') {
                 document.getElementById('btnSortToStn').className = "bg-blue-600 border border-blue-500 text-white font-semibold px-3 py-2 rounded-lg text-xs transition-all cursor-pointer shadow-md flex items-center gap-1 active:scale-95 whitespace-nowrap";
                 
+                let colspanVal = selectedDynamicColumnName ? 8 : 7;
                 tableHead.innerHTML = `
                     <tr class="bg-slate-900/80 text-slate-400 uppercase text-[10px] font-bold tracking-widest sticky top-0 border-b border-slate-800 z-10 backdrop-blur-md">
                         <th class="p-3 pl-5 text-center w-20">Sr. No.</th>
                         <th class="p-3">From Stn.</th>
                         <th class="p-3">To Stn.</th>
-                        <th class="p-3 text-center">WGN.</th>
-                        <th class="p-3 text-right">CWT</th>
-                        <th class="p-3 text-right">BASIC FREIGHT Rs.</th>
-                        <th class="p-3 pr-5 text-right">GST Amt. Rs.</th>
+                        <th class="p-3 text-center w-24">WGN.</th>
+                        <th class="p-3 text-right w-32">CWT</th>
+                        <th class="p-3 text-right w-44">BASIC FREIGHT Rs.</th>
+                        <th class="p-3 pr-5 text-right w-44">GST Amt. Rs.</th>
+                        ${dynamicHeaderHtml}
                     </tr>
                 `;
 
@@ -463,32 +572,35 @@
                     let stn = item.toStn;
                     if (!cmdtGroups[cmdt]) cmdtGroups[cmdt] = {};
                     if (!cmdtGroups[cmdt][stn]) {
-                        cmdtGroups[cmdt][stn] = { fromStn: item.fromStn, wgn: 0, cwt: 0, basic: 0, gst: 0 };
+                        cmdtGroups[cmdt][stn] = { fromStn: item.fromStn, wgn: 0, cwt: 0, basic: 0, gst: 0, dynSum: 0 };
                     }
                     cmdtGroups[cmdt][stn].wgn += item.wgn;
                     cmdtGroups[cmdt][stn].cwt += item.cwt;
                     cmdtGroups[cmdt][stn].basic += item.basicFreight;
                     cmdtGroups[cmdt][stn].gst += item.gstAmt;
+                    if(selectedDynamicColumnName) {
+                        cmdtGroups[cmdt][stn].dynSum += (item.dynamicPayload[selectedDynamicColumnName] || 0);
+                    }
                 });
 
                 Object.keys(cmdtGroups).sort().forEach(cmdt => {
                     tableHtml += `
                         <tr class="bg-gradient-to-r from-slate-900 via-sky-950/40 to-slate-900 border-y border-slate-800/80">
-                            <td colspan="7" class="p-3.5 text-center text-base font-extrabold tracking-wide text-sky-400 uppercase">
+                            <td colspan="${colspanVal}" class="p-3.5 text-center text-base font-extrabold tracking-wide text-sky-400 uppercase">
                                 📦 ${cmdt}
                             </td>
                         </tr>
                     `;
 
                     let stnKeys = Object.keys(cmdtGroups[cmdt]).sort();
-                    let cmdtWgnSum = 0, cmdtCwtSum = 0, cmdtBasicSum = 0, cmdtGstSum = 0;
+                    let cmdtWgnSum = 0, cmdtCwtSum = 0, cmdtBasicSum = 0, cmdtGstSum = 0, cmdtDynSum = 0;
 
                     stnKeys.forEach(stn => {
                         let data = cmdtGroups[cmdt][stn];
-                        cmdtWgnSum += data.wgn;
-                        cmdtCwtSum += data.cwt;
-                        cmdtBasicSum += data.basic;
-                        cmdtGstSum += data.gst;
+                        cmdtWgnSum += data.wgn; cmdtCwtSum += data.cwt; cmdtBasicSum += data.basic; cmdtGstSum += data.gst;
+                        cmdtDynSum += data.dynSum;
+
+                        let dynamicCellHtml = selectedDynamicColumnName ? `<td class="p-2.5 text-right font-mono text-orange-400 font-bold bg-orange-950/10">₹${data.dynSum.toLocaleString('en-IN', {minimumFractionDigits:2})}</td>` : '';
 
                         tableHtml += `
                             <tr class="hover:bg-slate-900/60 transition-colors border-b border-slate-900/40">
@@ -499,12 +611,15 @@
                                 <td class="p-2.5 text-right font-mono text-slate-300">${data.cwt.toFixed(2)}</td>
                                 <td class="p-2.5 text-right font-mono text-blue-400 font-semibold">₹${data.basic.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
                                 <td class="p-2.5 pr-5 text-right font-mono text-emerald-400">₹${data.gst.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+                                ${dynamicCellHtml}
                             </tr>
                         `;
                         srNo++;
                     });
 
                     let cleanName = cleanCommodityName(cmdt);
+                    let dynamicTotalCellHtml = selectedDynamicColumnName ? `<td class="p-3 text-right font-mono text-orange-400 text-sm font-black bg-orange-950/20">₹${cmdtDynSum.toLocaleString('en-IN', {minimumFractionDigits:2})}</td>` : '';
+
                     tableHtml += `
                         <tr class="bg-blue-950/40 border-b-2 border-slate-800 text-sm font-extrabold text-blue-400">
                             <td class="p-3 pl-5 text-center font-mono text-[10px] text-blue-500/50">TOT</td>
@@ -513,6 +628,7 @@
                             <td class="p-3 text-right font-mono text-blue-300 text-sm tracking-wide">${cmdtCwtSum.toFixed(2)}</td>
                             <td class="p-3 text-right font-mono text-blue-400 text-sm tracking-wide">₹${cmdtBasicSum.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
                             <td class="p-3 pr-5 text-right font-mono text-emerald-400 text-sm tracking-wide">₹${cmdtGstSum.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+                            ${dynamicTotalCellHtml}
                         </tr>
                     `;
                 });
@@ -523,24 +639,30 @@
                     <tr class="bg-slate-900/80 text-slate-400 uppercase text-[10px] font-bold tracking-widest sticky top-0 border-b border-slate-800 z-10 backdrop-blur-md">
                         <th class="p-3.5 pl-5 text-center w-20">Sr. No.</th>
                         <th class="p-3.5">COMMODITY CODE-NAME</th>
-                        <th class="p-3.5 text-center">WGN.</th>
-                        <th class="p-3.5 text-right">CWT</th>
-                        <th class="p-3.5 text-right">BASIC FREIGHT Rs.</th>
-                        <th class="p-3.5 text-right">G.S.T. Rs.</th>
+                        <th class="p-3.5 text-center w-24">WGN.</th>
+                        <th class="p-3.5 text-right w-32">CWT</th>
+                        <th class="p-3.5 text-right w-44">BASIC FREIGHT Rs.</th>
+                        <th class="p-3.5 text-right w-44">G.S.T. Rs.</th>
                         <th class="p-3.5 pr-5">TO STATION</th>
+                        ${dynamicHeaderHtml}
                     </tr>
                 `;
 
                 let groups = {};
                 filteredList.forEach(item => {
-                    if (!groups[item.commodity]) groups[item.commodity] = { wgn: 0, cwt: 0, basic: 0, gst: 0, stations: [] };
+                    if (!groups[item.commodity]) groups[item.commodity] = { wgn: 0, cwt: 0, basic: 0, gst: 0, stations: [], dynSum: 0 };
                     groups[item.commodity].wgn += item.wgn; groups[item.commodity].cwt += item.cwt;
                     groups[item.commodity].basic += item.basicFreight; groups[item.commodity].gst += item.gstAmt;
                     groups[item.commodity].stations.push(item.toStn);
+                    if(selectedDynamicColumnName) {
+                        groups[item.commodity].dynSum += (item.dynamicPayload[selectedDynamicColumnName] || 0);
+                    }
                 });
 
                 Object.keys(groups).sort().forEach(cmdt => {
                     let g = groups[cmdt];
+                    let dynamicCellHtml = selectedDynamicColumnName ? `<td class="p-2.5 text-right font-mono text-orange-400 font-bold bg-orange-950/10">₹${g.dynSum.toLocaleString('en-IN', {minimumFractionDigits:2})}</td>` : '';
+
                     tableHtml += `
                         <tr class="hover:bg-slate-900/60 transition-colors border-b border-slate-900/40">
                             <td class="p-2.5 pl-5 text-center font-medium text-slate-500 font-mono">${srNo}</td>
@@ -550,6 +672,7 @@
                             <td class="p-2.5 text-right font-mono text-blue-400 font-semibold">₹${g.basic.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
                             <td class="p-2.5 text-right font-mono text-emerald-400">₹${g.gst.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
                             <td class="p-2.5 pr-5 font-bold text-amber-400 tracking-wide">${formatUniqueStationsList(g.stations)}</td>
+                            ${dynamicCellHtml}
                         </tr>
                     `;
                     srNo++;
@@ -557,6 +680,7 @@
 
             } else {
                 document.getElementById('btnSortDate').className = "bg-blue-600 border border-blue-500 text-white font-semibold px-3 py-2 rounded-lg text-xs transition-all cursor-pointer shadow-md flex items-center gap-1 active:scale-95 whitespace-nowrap";
+                
                 tableHead.innerHTML = `
                     <tr class="bg-slate-900/80 text-slate-400 uppercase text-[10px] font-bold tracking-widest sticky top-0 border-b border-slate-800 z-10 backdrop-blur-md">
                         <th class="p-3 pl-5 text-center w-20">Sr. No.</th>
@@ -566,20 +690,23 @@
                         <th class="p-3">RR Date</th>
                         <th class="p-3 text-center">L/F</th>
                         <th class="p-3">INV. NO.</th>
-                        <th class="p-3 text-center">WGN.</th>
-                        <th class="p-3 text-right">CWT</th>
-                        <th class="p-3 text-right">BASIC FREIGHT Rs.</th>
-                        <th class="p-3 text-right">GST Amt. Rs.</th>
+                        <th class="p-3 text-center w-24">WGN.</th>
+                        <th class="p-3 text-right w-32">CWT</th>
+                        <th class="p-3 text-right w-44">BASIC FREIGHT Rs.</th>
+                        <th class="p-3 text-right w-44">GST Amt. Rs.</th>
                         <th class="p-3 pr-5">COMMODITY</th>
+                        ${dynamicHeaderHtml}
                     </tr>
                 `;
 
                 filteredList.sort((a, b) => a.dateObj - b.dateObj);
                 let lastDate = "";
-                let dateWgn = 0, dateCwt = 0, dateBasic = 0, dateGst = 0, dateCount = 0;
+                let dateWgn = 0, dateCwt = 0, dateBasic = 0, dateGst = 0, dateCount = 0, dateDynSum = 0;
 
                 filteredList.forEach((item) => {
                     if (lastDate !== "" && lastDate !== item.rrDate) {
+                        let dynamicSubtotalHtml = selectedDynamicColumnName ? `<td class="p-2 text-right font-mono text-orange-400 font-extrabold bg-orange-950/20">₹${dateDynSum.toLocaleString('en-IN', {minimumFractionDigits:2})}</td>` : '';
+                        
                         tableHtml += `
                             <tr class="bg-blue-950/30 text-blue-400 text-xs font-bold border-y border-blue-900/50">
                                 <td class="p-2 pl-5 text-center text-[10px] text-blue-500/50">SUB</td>
@@ -590,10 +717,14 @@
                                 <td class="p-2 text-right font-mono text-blue-400">₹${dateBasic.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
                                 <td class="p-2 text-right font-mono text-emerald-400">₹${dateGst.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
                                 <td class="p-2 pr-5 italic text-[11px] text-blue-400/70">(${dateCount} RRs)</td>
+                                ${dynamicSubtotalHtml}
                             </tr>
                         `;
-                        dateWgn = 0; dateCwt = 0; dateBasic = 0; dateGst = 0; dateCount = 0;
+                        dateWgn = 0; dateCwt = 0; dateBasic = 0; dateGst = 0; dateCount = 0; dateDynSum = 0;
                     }
+
+                    let currentDynVal = selectedDynamicColumnName ? (item.dynamicPayload[selectedDynamicColumnName] || 0) : 0;
+                    let dynamicCellHtml = selectedDynamicColumnName ? `<td class="p-2.5 text-right font-mono text-orange-400 font-bold bg-orange-950/10">₹${currentDynVal.toLocaleString('en-IN', {minimumFractionDigits:2})}</td>` : '';
 
                     tableHtml += `
                         <tr class="hover:bg-slate-900/60 transition-colors border-b border-slate-900/40">
@@ -609,13 +740,17 @@
                             <td class="p-2.5 text-right font-mono text-blue-400 font-semibold">₹${item.basicFreight.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
                             <td class="p-2.5 text-right font-mono text-emerald-400">₹${item.gstAmt.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
                             <td class="p-2.5 pr-5 font-semibold text-sky-400 tracking-wide">${item.commodity}</td>
+                            ${dynamicCellHtml}
                         </tr>
                     `;
                     dateWgn += item.wgn; dateCwt += item.cwt; dateBasic += item.basicFreight; dateGst += item.gstAmt;
+                    dateDynSum += currentDynVal;
                     dateCount++; lastDate = item.rrDate; srNo++;
                 });
 
                 if (filteredList.length > 0) {
+                    let dynamicSubtotalHtml = selectedDynamicColumnName ? `<td class="p-2 text-right font-mono text-orange-400 font-extrabold bg-orange-950/20">₹${dateDynSum.toLocaleString('en-IN', {minimumFractionDigits:2})}</td>` : '';
+                    
                     tableHtml += `
                         <tr class="bg-blue-950/30 text-blue-400 text-xs font-bold border-y border-blue-900/50">
                             <td class="p-2 pl-5 text-center text-[10px] text-blue-500/50">SUB</td>
@@ -626,6 +761,7 @@
                             <td class="p-2 text-right font-mono text-blue-400">₹${dateBasic.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
                             <td class="p-2 text-right font-mono text-emerald-400">₹${dateGst.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
                             <td class="p-2 pr-5 italic text-[11px] text-blue-400/70">(${dateCount} RRs)</td>
+                            ${dynamicSubtotalHtml}
                         </tr>
                     `;
                 }
@@ -645,18 +781,25 @@
         }
 
         function calculateLiveTotals(filteredList) {
-            let visibleWgnSum = 0; let visibleCwtSum = 0; let visibleBasicSum = 0; let visibleGstSum = 0;
-
+            let visibleWgnSum = 0; let visibleCwtSum = 0; let visibleBasicSum = 0; let visibleGstSum = 0; let visibleDynSum = 0;
             filteredList.forEach(item => {
-                visibleWgnSum += item.wgn;
-                visibleCwtSum += item.cwt;
-                visibleBasicSum += item.basicFreight;
-                visibleGstSum += item.gstAmt;
+                visibleWgnSum += item.wgn; visibleCwtSum += item.cwt; visibleBasicSum += item.basicFreight; visibleGstSum += item.gstAmt;
+                if(selectedDynamicColumnName) {
+                    visibleDynSum += (item.dynamicPayload[selectedDynamicColumnName] || 0);
+                }
             });
 
             let totalRowLabelSpan = 7;
             if (currentSortField === 'commodity') totalRowLabelSpan = 2;
             if (currentSortField === 'toStn') totalRowLabelSpan = 3;
+
+            let dynamicGrandTotalHtml = selectedDynamicColumnName ? `<td class="p-3.5 text-right font-mono text-orange-400 text-sm font-black bg-orange-950/30">₹${visibleDynSum.toLocaleString('en-IN', {minimumFractionDigits:2})}</td>` : '';
+
+            /* CRITICAL ALIGNMENT FIX FOR DATE-WISE REGULAR TRANSIT VIEW */
+            // Agar view 'date' hai aur dynamic column on hai, to hume commodity waale column ko khali (blank space) rakhna padega, 
+            // takiy dynamic charge aage jump karke commodity ke niche na baithe balki khud ke proper column ke niche aaye.
+            let commoditySpacerHtml = (currentSortField === 'date' && selectedDynamicColumnName) ? `<td class="p-3.5"></td>` : '';
+            let commodityViewSpacerHtml = (currentSortField === 'commodity' && selectedDynamicColumnName) ? `<td class="p-3.5"></td>` : '';
 
             let footerHtml = `
                 <tr class="bg-slate-900 text-slate-200 text-xs font-bold border-t-2 border-slate-800">
@@ -665,9 +808,11 @@
                     <td class="p-3.5 text-right font-mono text-slate-200 text-sm font-black">${visibleCwtSum.toFixed(2)}</td>
                     <td class="p-3.5 text-right font-mono text-blue-400 text-sm font-black">₹${visibleBasicSum.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
                     <td class="p-3.5 pr-5 text-right font-mono text-emerald-400 text-sm font-black">₹${visibleGstSum.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+                    ${currentSortField === 'date' ? commoditySpacerHtml + dynamicGrandTotalHtml : ''}
+                    ${currentSortField === 'commodity' ? commodityViewSpacerHtml + dynamicGrandTotalHtml : ''}
+                    ${currentSortField === 'toStn' ? dynamicGrandTotalHtml : ''}
                 </tr>
             `;
-
             document.getElementById('freightTableFoot').innerHTML = footerHtml;
             document.getElementById('liveRowCount').innerText = filteredList.length;
         }
@@ -694,7 +839,14 @@
                 
                 let textToSearch = `${item.fromStn} ${item.toStn} ${item.rrNum} ${item.rrDate} ${item.commodity}`.toUpperCase();
                 let matchesGlobal = (globalFilter === "" || textToSearch.indexOf(globalFilter) > -1);
-                return matchesStation && matchesDate && matchesGlobal;
+                
+                let matchesDynamicRadio = true;
+                if(selectedDynamicColumnName) {
+                    let targetVal = item.dynamicPayload[selectedDynamicColumnName] || 0;
+                    if(targetVal <= 0) matchesDynamicRadio = false;
+                }
+
+                return matchesStation && matchesDate && matchesGlobal && matchesDynamicRadio;
             });
 
             if (filteredList.length === 0) {
@@ -703,70 +855,98 @@
             }
 
             let excelRows = [];
-            let sumWgn = 0, sumCwt = 0, sumBasic = 0, sumGst = 0;
+            let sumWgn = 0, sumCwt = 0, sumBasic = 0, sumGst = 0, sumDyn = 0;
 
             if (currentSortField === 'toStn') {
                 let cmdtGroups = {};
                 filteredList.forEach(item => {
                     let cmdt = item.commodity; let stn = item.toStn;
                     if (!cmdtGroups[cmdt]) cmdtGroups[cmdt] = {};
-                    if (!cmdtGroups[cmdt][stn]) cmdtGroups[cmdt][stn] = { fromStn: item.fromStn, wgn: 0, cwt: 0, basic: 0, gst: 0 };
+                    if (!cmdtGroups[cmdt][stn]) cmdtGroups[cmdt][stn] = { fromStn: item.fromStn, wgn: 0, cwt: 0, basic: 0, gst: 0, dynSum: 0 };
                     cmdtGroups[cmdt][stn].wgn += item.wgn; cmdtGroups[cmdt][stn].cwt += item.cwt;
                     cmdtGroups[cmdt][stn].basic += item.basicFreight; cmdtGroups[cmdt][stn].gst += item.gstAmt;
+                    if(selectedDynamicColumnName) {
+                        cmdtGroups[cmdt][stn].dynSum += (item.dynamicPayload[selectedDynamicColumnName] || 0);
+                    }
                 });
 
                 let sr = 1;
                 Object.keys(cmdtGroups).sort().forEach(cmdt => {
-                    excelRows.push({ "Sr. No.": `${cmdt}`, "From Stn.": "", "To Stn.": "", "WGN.": "", "CWT": "", "BASIC FREIGHT Rs.": "", "GST Amt. Rs.": "" });
+                    let baseHeaderObj = { "Sr. No.": `${cmdt}`, "From Stn.": "", "To Stn.": "", "WGN.": "", "CWT": "", "BASIC FREIGHT Rs.": "", "GST Amt. Rs.": "" };
+                    if(selectedDynamicColumnName) baseHeaderObj[selectedDynamicColumnName] = "";
+                    excelRows.push(baseHeaderObj);
                     
                     let stnKeys = Object.keys(cmdtGroups[cmdt]).sort();
-                    let cWgn = 0, cCwt = 0, cBasic = 0, cGst = 0;
+                    let cWgn = 0, cCwt = 0, cBasic = 0, cGst = 0, cDyn = 0;
 
                     stnKeys.forEach(stn => {
                         let d = cmdtGroups[cmdt][stn];
-                        sumWgn += d.wgn; sumCwt += d.cwt; sumBasic += d.basic; sumGst += d.gst;
-                        cWgn += d.wgn; cCwt += d.cwt; cBasic += d.basic; cGst += d.gst;
+                        sumWgn += d.wgn; sumCwt += d.cwt; sumBasic += d.basic; sumGst += d.gst; sumDyn += d.dynSum;
+                        cWgn += d.wgn; cCwt += d.cwt; cBasic += d.basic; cGst += d.gst; cDyn += d.dynSum;
 
-                        excelRows.push({
+                        let rowObj = {
                             "Sr. No.": sr, "From Stn.": d.fromStn, "To Stn.": stn, "WGN.": d.wgn,
                             "CWT": d.cwt, "BASIC FREIGHT Rs.": d.basic, "GST Amt. Rs.": d.gst
-                        });
+                        };
+                        if(selectedDynamicColumnName) rowObj[selectedDynamicColumnName] = d.dynSum;
+                        excelRows.push(rowObj);
                         sr++;
                     });
 
                     let cleanName = cleanCommodityName(cmdt);
-                    excelRows.push({
+                    let totalObj = {
                         "Sr. No.": "TOTAL", "From Stn.": `${cleanName} - TOTAL`, "To Stn.": "", "WGN.": cWgn,
                         "CWT": cCwt, "BASIC FREIGHT Rs.": cBasic, "GST Amt. Rs.": cGst
-                    });
+                    };
+                    if(selectedDynamicColumnName) totalObj[selectedDynamicColumnName] = cDyn;
+                    excelRows.push(totalObj);
                 });
-
-                excelRows.push({ "Sr. No.": "GRAND TOTAL", "From Stn.": "", "To Stn.": "", "WGN.": sumWgn, "CWT": sumCwt, "BASIC FREIGHT Rs.": sumBasic, "GST Amt. Rs.": sumGst });
+                
+                let grandObj = { "Sr. No.": "GRAND TOTAL", "From Stn.": "", "To Stn.": "", "WGN.": sumWgn, "CWT": sumCwt, "BASIC FREIGHT Rs.": sumBasic, "GST Amt. Rs.": sumGst };
+                if(selectedDynamicColumnName) grandObj[selectedDynamicColumnName] = sumDyn;
+                excelRows.push(grandObj);
 
             } else if (currentSortField === 'commodity') {
                 let groups = {};
                 filteredList.forEach(item => {
-                    if (!groups[item.commodity]) groups[item.commodity] = { wgn: 0, cwt: 0, basic: 0, gst: 0, stations: [] };
+                    if (!groups[item.commodity]) groups[item.commodity] = { wgn: 0, cwt: 0, basic: 0, gst: 0, stations: [], dynSum: 0 };
                     groups[item.commodity].wgn += item.wgn; groups[item.commodity].cwt += item.cwt;
                     groups[item.commodity].basic += item.basicFreight; groups[item.commodity].gst += item.gstAmt;
                     groups[item.commodity].stations.push(item.toStn);
+                    if(selectedDynamicColumnName) {
+                        groups[item.commodity].dynSum += (item.dynamicPayload[selectedDynamicColumnName] || 0);
+                    }
                 });
 
                 let sr = 1;
                 Object.keys(groups).sort().forEach(cmdt => {
-                    let g = groups[cmdt]; sumWgn += g.wgn; sumCwt += g.cwt; sumBasic += g.basic; sumGst += g.gst;
-                    excelRows.push({ "Sr. No.": sr, "COMMODITY CODE-NAME": cmdt, "WGN.": g.wgn, "CWT": g.cwt, "BASIC FREIGHT Rs.": g.basic, "G.S.T. Rs.": g.gst, "TO STATION": formatUniqueStationsList(g.stations) });
+                    let g = groups[cmdt]; sumWgn += g.wgn; sumCwt += g.cwt; sumBasic += g.basic; sumGst += g.gst; sumDyn += g.dynSum;
+                    
+                    let rowObj = { "Sr. No.": sr, "COMMODITY CODE-NAME": cmdt, "WGN.": g.wgn, "CWT": g.cwt, "BASIC FREIGHT Rs.": g.basic, "G.S.T. Rs.": g.gst, "TO STATION": formatUniqueStationsList(g.stations) };
+                    if(selectedDynamicColumnName) rowObj[selectedDynamicColumnName] = g.dynSum;
+                    excelRows.push(rowObj);
                     sr++;
                 });
-                excelRows.push({ "Sr. No.": "GRAND TOTAL", "COMMODITY CODE-NAME": "", "WGN.": sumWgn, "CWT": sumCwt, "BASIC FREIGHT Rs.": sumBasic, "G.S.T. Rs.": sumGst, "TO STATION": "" });
+                
+                let grandObj = { "Sr. No.": "GRAND TOTAL", "COMMODITY CODE-NAME": "", "WGN.": sumWgn, "CWT": sumCwt, "BASIC FREIGHT Rs.": sumBasic, "G.S.T. Rs.": sumGst, "TO STATION": "" };
+                if(selectedDynamicColumnName) grandObj[selectedDynamicColumnName] = sumDyn;
+                excelRows.push(grandObj);
             } else {
                 let sr = 1; filteredList.sort((a, b) => a.dateObj - b.dateObj);
                 filteredList.forEach(item => {
                     sumWgn += item.wgn; sumCwt += item.cwt; sumBasic += item.basicFreight; sumGst += item.gstAmt;
-                    excelRows.push({ "Sr. No.": sr, "From Stn.": item.fromStn, "To Stn.": item.toStn, "RR Number": item.rrNum, "RR Date": item.rrDate, "L/F": item.lfFlag, "INV. NO.": item.invNo, "WGN.": item.wgn, "CWT": item.cwt, "BASIC FREIGHT Rs.": item.basicFreight, "GST Amt. Rs.": item.gstAmt, "COMMODITY": item.commodity });
+                    let currentDynVal = selectedDynamicColumnName ? (item.dynamicPayload[selectedDynamicColumnName] || 0) : 0;
+                    sumDyn += currentDynVal;
+
+                    let rowObj = { "Sr. No.": sr, "From Stn.": item.fromStn, "To Stn.": item.toStn, "RR Number": item.rrNum, "RR Date": item.rrDate, "L/F": item.lfFlag, "INV. NO.": item.invNo, "WGN.": item.wgn, "CWT": item.cwt, "BASIC FREIGHT Rs.": item.basicFreight, "GST Amt. Rs.": item.gstAmt, "COMMODITY": item.commodity };
+                    if(selectedDynamicColumnName) rowObj[selectedDynamicColumnName] = currentDynVal;
+                    excelRows.push(rowObj);
                     sr++;
                 });
-                excelRows.push({ "Sr. No.": "GRAND TOTAL", "From Stn.": "", "To Stn.": "", "RR Number": "", "RR Date": "", "L/F": "", "INV. NO.": "", "WGN.": sumWgn, "CWT": sumCwt, "BASIC FREIGHT Rs.": sumBasic, "GST Amt. Rs.": sumGst, "COMMODITY": "" });
+                
+                let grandObj = { "Sr. No.": "GRAND TOTAL", "From Stn.": "", "To Stn.": "", "RR Number": "", "RR Date": "", "L/F": "", "INV. NO.": "", "WGN.": sumWgn, "CWT": sumCwt, "BASIC FREIGHT Rs.": sumBasic, "GST Amt. Rs.": sumGst, "COMMODITY": "" };
+                if(selectedDynamicColumnName) grandObj[selectedDynamicColumnName] = sumDyn;
+                excelRows.push(grandObj);
             }
 
             const worksheet = XLSX.utils.json_to_sheet(excelRows);
